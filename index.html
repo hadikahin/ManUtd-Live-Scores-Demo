@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Football Scores - Manchester United</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>Manchester United - Live Scores</h1>
+  <div id="scores">Loading latest results...</div>
+  <script>
+    const apiUrl = "https://mw15s4qnjj.execute-api.eu-west-2.amazonaws.com/scores";
+    async function loadScores() {
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        const container = document.getElementById("scores");
+        if (data.length === 0) {
+          container.innerHTML = "<p>No recent scores found.</p>";
+          return;
+        }
+        let html = "<table><tr><th>Team</th><th>Opponent</th><th>Score</th></tr>";
+        data.forEach(match => {
+          html += `<tr>
+            <td>${match.Team || "N/A"}</td>
+            <td>${match.Opponent || "N/A"}</td>
+            <td>${match.Score || "N/A"}</td>
+          </tr>`;
+        });
+        html += "</table>";
+        container.innerHTML = html;
+      } catch (err) {
+        document.getElementById("scores").innerHTML = "Error loading scores.";
+      }
+    }
+    loadScores();
+  </script>
+</body>
+</html>

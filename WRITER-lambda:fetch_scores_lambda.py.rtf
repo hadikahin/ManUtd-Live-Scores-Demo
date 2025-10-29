@@ -1,0 +1,29 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2821
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import json, boto3, urllib.request\
+dynamo = boto3.resource('dynamodb')\
+table = dynamo.Table('LiveScores')\
+\
+def lambda_handler(event, context):\
+    url = "https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id=133612"\
+    response = urllib.request.urlopen(url)\
+    data = json.loads(response.read().decode())\
+\
+    if 'results' not in data:\
+        return \{'statusCode': 500, 'body': 'No results found'\}\
+\
+    for match in data['results']:\
+        table.put_item(Item=\{\
+            'matchId': str(match.get('idEvent', 'N/A')),\
+            'homeTeam': match.get('strHomeTeam', 'N/A'),\
+            'awayTeam': match.get('strAwayTeam', 'N/A'),\
+            'score': f"\{match.get('intHomeScore', 'N/A')\} - \{match.get('intAwayScore', 'N/A')\}",\
+            'date': match.get('dateEvent', 'N/A')\
+        \})\
+    return \{'statusCode': 200, 'body': 'Scores updated'\}\
+}
